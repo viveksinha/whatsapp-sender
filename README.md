@@ -3,13 +3,54 @@
 Send WhatsApp messages from Python using Playwright + WhatsApp Web.
 No API keys, no Twilio, no Meta Business account — just your regular WhatsApp.
 
-## Setup
+## Getting started
+
+### 1. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 playwright install chromium
-cp .env.example .env   # edit with your phone number
 ```
+
+### 2. Configure your phone number
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set your phone number (with country code):
+
+```
+WHATSAPP_PHONE=+91-9876543210
+```
+
+### 3. Authenticate with WhatsApp (one-time)
+
+Run the test message command:
+
+```bash
+python whatsapp.py "Hello from whatsapp-sender! 🎉"
+```
+
+A visible Chromium browser window will open with WhatsApp Web. Scan the QR
+code with your phone (WhatsApp → Linked Devices → Link a Device). Once
+logged in, the session is saved locally to `.wa_session/` and you won't
+need to scan again.
+
+### 4. You're done
+
+Every subsequent send runs fully headlessly — no browser window, no
+interaction needed.
+
+> **If you're using an AI agent (Cursor, Claude, etc.)**, paste this prompt
+> to get set up automatically:
+>
+> *Set up the whatsapp-sender project and send a test message. Install
+> dependencies from requirements.txt, install the Playwright Chromium
+> browser, create a .env file from .env.example (ask me for my phone
+> number with country code), and run `python whatsapp.py "Hello from
+> whatsapp-sender!"` — this will open a browser for WhatsApp Web QR login.
+> Confirm once the test message is delivered.*
 
 ## Usage
 
@@ -43,15 +84,27 @@ async def main():
         await wa.send("Second message")
 ```
 
-## First run
+## Session management
 
-On the first run, a visible browser window opens WhatsApp Web.
-Scan the QR code with your phone. The session is saved to `.wa_session/`
-and all future sends run headlessly.
+- **First run:** Opens a visible browser → scan QR → session saved to `.wa_session/`
+- **Subsequent runs:** Headless, fully automatic
+- **Session expired?** If WhatsApp Web logs you out (phone offline too long, manual unlink, etc.), delete `.wa_logged_in` and `.wa_session/` and run again to re-scan:
+
+```bash
+rm -rf .wa_session .wa_logged_in
+python whatsapp.py "Re-authenticating..."
+```
 
 ## Message formatting
 
-WhatsApp supports: `*bold*`, `_italic_`, `~strikethrough~`, `` ```mono``` ``
+WhatsApp Web supports lightweight markdown:
+
+| Syntax | Result |
+|--------|--------|
+| `*text*` | **bold** |
+| `_text_` | _italic_ |
+| `~text~` | ~~strikethrough~~ |
+| `` ```text``` `` | `monospace` |
 
 ## Files
 
